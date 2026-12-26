@@ -1,6 +1,6 @@
 {
   "name": "hfd-sdk",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -21,6 +21,10 @@
     "./reference": {
       "types": "./dist/reference/index.d.ts",
       "import": "./dist/reference/index.js"
+    },
+    "./time": {
+      "types": "./dist/time.d.ts",
+      "import": "./dist/time.js"
     },
     "./package.json": "./package.json"
   },
@@ -51,7 +55,16 @@
   "devDependencies": {
     "@types/bun": "1.5.0",
     "read-excel-file": "^9.3.32",
+    "temporal-polyfill": "1.0.9",
     "tsrs": "7.1.0"
+  },
+  "peerDependencies": {
+    "temporal-polyfill": "^1.0.9"
+  },
+  "peerDependenciesMeta": {
+    "temporal-polyfill": {
+      "optional": true
+    }
   },
   "dependencies": {
     "ky": "^2.3.0",

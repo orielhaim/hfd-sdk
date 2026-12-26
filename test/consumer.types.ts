@@ -9,6 +9,7 @@ import {
   type Shipment,
 } from "hfd-sdk";
 import { getStatus, type KnownStatusCode } from "hfd-sdk/reference";
+import { createTrackingTime, type TrackingTimeOptions } from "hfd-sdk/time";
 
 type Assert<T extends true> = T;
 type Fits<A, B> = A extends B ? true : false;
@@ -58,8 +59,12 @@ export async function useSdk(options: HfdClientOptions, input: CreateShipment) {
   });
   const localLabel: string = getStatus(90).english;
   const event = detail.history.at(-1);
+  const config: TrackingTimeOptions = { timeZone: "Asia/Jerusalem" };
+  const time = createTrackingTime(config);
+  const occurredAt: Date | undefined = time.occurrence(event);
+  const due: string | undefined = time.calendarDate(detail.dueDate);
   const text = event?.status.known
     ? event.status.definition.english
     : event?.description;
-  return { label, response, text, localLabel };
+  return { label, response, text, localLabel, occurredAt, due };
 }

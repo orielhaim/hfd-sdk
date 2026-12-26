@@ -7,6 +7,7 @@ export { HfdError, type HfdErrorKind, type HfdOutcome } from "./errors.js";
 export type { HfdFetch, RequestOptions } from "./transport.js";
 export type { DocumentsApi, FileOptions, ImportsApi } from "./documents.js";
 export type { HfdDocument } from "./internal/response.js";
+export type { TrackingTimestamp } from "./internal/timestamp.js";
 export type {
   CustomsPackage,
   CustomsManifest,
@@ -58,7 +59,6 @@ export {
   type TrackingEvent,
   type TrackingOptions,
   type TrackingPush,
-  type TrackingTimestamp,
   type Shipment,
   type ShipmentLookup,
   type StatusFilters,

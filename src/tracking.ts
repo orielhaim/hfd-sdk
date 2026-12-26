@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { timestamp, type TrackingTimestamp } from "./internal/timestamp.js";
 import {
   asText,
   assignedId,
@@ -33,42 +34,6 @@ export type ShipmentLookup = string | number;
 export interface TrackingOptions extends RequestOptions {
   /** Defaults to true. A provider may still return personal data. */
   withoutPersonalDetails?: boolean;
-}
-export interface TrackingTimestamp {
-  /** Only an offset-bearing timestamp identifies an instant unambiguously. */
-  readonly kind: "instant" | "local" | "date";
-  readonly iso: string;
-}
-
-const isoLocal = z.iso.datetime({ local: true, offset: true });
-function timestamp(
-  dateTime?: string | null,
-  day?: string | null,
-  time?: string | null,
-  zone?: string | null,
-): TrackingTimestamp | undefined {
-  let iso = dateTime?.trim();
-  if (!iso) {
-    const calendarDay = day
-      ?.trim()
-      .replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$2-$1");
-    if (!calendarDay || !date.safeParse(calendarDay).success) return;
-    if (!time?.trim()) return { kind: "date", iso: calendarDay };
-    iso = calendarDay + "T" + time.trim();
-  }
-  if (date.safeParse(iso).success) return { kind: "date", iso };
-  if (!isoLocal.safeParse(iso).success) return;
-  if (/(?:Z|[+-]\d{2}:\d{2})$/.test(iso)) return { kind: "instant", iso };
-  const offset = zone
-    ?.trim()
-    .match(/^(?:GMT|UTC)?([+-])(\d{1,2})(?::?(\d{2}))?$/i);
-  if (offset) {
-    const [, sign, hours, minutes = "00"] = offset;
-    const withOffset = iso + sign + hours?.padStart(2, "0") + ":" + minutes;
-    if (isoLocal.safeParse(withOffset).success)
-      return { kind: "instant", iso: withOffset };
-  }
-  return { kind: "local", iso };
 }
 
 export interface TrackingEvent {

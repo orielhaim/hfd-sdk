@@ -2,6 +2,8 @@
 
 CI checks pull requests and pushes to `main` on Ubuntu with the Bun version in `package.json`. Both workflows run `bun run verify` and test the actual npm archive in Node. When adding a public module or guide, review the file allowlist in `scripts/smoke.ts`.
 
+Run `bun run smoke` to check the default npm consumer or `bun run smoke --bun-install` to check installation with Bun. The smoke test verifies that the core package works without the optional time peer, then installs the peer and exercises `hfd-sdk/time` in Node and Bun.
+
 ## First publish
 
 1. Use the public repository `orielhaim/hfd-sdk` with `.github/workflows/publish.yml` on `main`. Create the GitHub environment `npm`, restrict deployments to version tags (`v*`), and restrict tag creation to release maintainers. Keep the repository URL in `package.json` aligned with GitHub.

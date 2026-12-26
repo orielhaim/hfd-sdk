@@ -5,7 +5,8 @@
     "moduleResolution": "NodeNext",
     "paths": {
       "hfd-sdk": ["./src/index.ts"],
-      "hfd-sdk/reference": ["./src/reference/index.ts"]
+      "hfd-sdk/reference": ["./src/reference/index.ts"],
+      "hfd-sdk/time": ["./src/time.ts"]
     },
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["bun"],

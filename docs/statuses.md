@@ -66,6 +66,25 @@ The event timestamp uses the populated `status_dt` value first. Otherwise it com
 
 Use `event.raw` for location codes and the exact time fields. `shipment.raw` retains source metadata, multiple references, proof details, notes, electronic messages, driver fields, locker codes and additive properties. Redaction is a request preference. Treat every response as sensitive.
 
+## Convert tracking times
+
+The optional `hfd-sdk/time` entry point uses `temporal-polyfill` as a peer dependency. Install it alongside the SDK with `bun add hfd-sdk temporal-polyfill` or `npm install hfd-sdk temporal-polyfill`. The main client and `hfd-sdk/reference` work without it. The helper leaves global objects and raw HFD values unchanged.
+
+```ts
+import { createTrackingTime } from "hfd-sdk/time";
+
+const time = createTrackingTime({ timeZone: "Asia/Jerusalem" });
+const eventDates = shipment.history.map(time.occurrence);
+const due = time.calendarDate(shipment.dueDate);
+const localDay = time.calendarDate(new Date("2026-06-30T23:30:00Z")); // 2026-07-01
+```
+
+- `occurrence` accepts a history event, a parsed PUSH notification or a `TrackingTimestamp`. It returns a JavaScript `Date` at millisecond precision. An explicit offset or `Z` identifies the instant. A local reading uses the configured zone. A date alone supplies no event time. Pass the full history event to reject an unusable `status_timezone` on split date and time fields.
+- `calendarDate` returns `YYYY-MM-DD`. It preserves a calendar day supplied as `DD/MM/YYYY` or `YYYY-MM-DD`. ISO date-times with an offset and JavaScript `Date` values are converted to the configured zone before selecting the day. No unit is inferred for numeric search results.
+- Missing, malformed, skipped or ambiguous local readings return `undefined`. During a daylight saving overlap an explicit offset still identifies one occurrence. An invalid time zone or year range raises `RangeError` when creating the helper.
+
+To exclude placeholders, supply optional inclusive `minYear` and `maxYear` values from 0 through 9999. These bounds apply to the source year in HFD text and the resulting calendar day. For example, `createTrackingTime({ timeZone: "UTC", minYear: 2010 })` ignores the placeholder `0001-01-01`.
+
 ## Receive PUSH notifications
 
 ```ts

@@ -38,9 +38,11 @@ const modules = [
   "partners",
   "shipment-input",
   "shipments",
+  "time",
   "tracking",
   "transport",
   "internal/response",
+  "internal/timestamp",
   "internal/validation",
   "reference/errors",
   "reference/index",
@@ -116,7 +118,7 @@ async function inspect(archive: string) {
 const tempRoot = resolve(tmpdir());
 const scratch = await mkdtemp(join(tempRoot, "hfd-sdk-consumer-"));
 try {
-  const supplied = Bun.argv[2];
+  const supplied = Bun.argv.slice(2).find((arg) => !arg.startsWith("--"));
   const archive = supplied ? resolve(supplied) : join(scratch, "hfd-sdk.tgz");
   if (!supplied)
     await $`bun pm pack --ignore-scripts --quiet --filename ${archive}`;
@@ -125,9 +127,13 @@ try {
     join(scratch, "package.json"),
     JSON.stringify({ name: "sdk-consumer", private: true, type: "module" }),
   );
-  await $`npm install --ignore-scripts --no-audit --no-fund ${archive}`.cwd(
-    scratch,
-  );
+  const install = (specifier: string) =>
+    Bun.argv.includes("--bun-install")
+      ? $`bun add --ignore-scripts ${specifier}`.cwd(scratch)
+      : $`npm install --ignore-scripts --no-audit --no-fund ${specifier}`.cwd(
+          scratch,
+        );
+  await install(archive);
   await Bun.write(
     join(scratch, "consumer.mjs"),
     Bun.file("scripts/consumer.mjs"),
@@ -150,12 +156,28 @@ try {
       },
     }),
   );
+  if (
+    await Bun.file(
+      join(scratch, "node_modules/temporal-polyfill/package.json"),
+    ).exists()
+  )
+    throw new Error("The core SDK installed its optional time peer");
   await $`node consumer.mjs`.cwd(scratch);
   await $`bun run tsrs -p ${scratch}`;
   console.log("Consumer declarations passed without Bun types.");
+  await install(
+    "temporal-polyfill@" + manifest.devDependencies["temporal-polyfill"],
+  );
+  await Bun.write(
+    join(scratch, "time.mjs"),
+    Bun.file("scripts/time-consumer.mjs"),
+  );
+  await $`node time.mjs`.cwd(scratch);
+  await $`bun time.mjs`.cwd(scratch);
   const deno = Bun.which("deno");
   if (deno) {
     await $`${deno} check --no-remote consumer.ts`.cwd(scratch);
+    await $`${deno} run --no-prompt --allow-read=. time.mjs`.cwd(scratch);
     await $`${deno} run --no-prompt --allow-read=. --allow-net=127.0.0.1 consumer.mjs`.cwd(
       scratch,
     );

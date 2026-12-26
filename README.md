@@ -34,6 +34,18 @@ const timeline = shipment.history.map(({ status, description, timestamp }) => ({
 
 The offline catalog includes 173 statuses in Hebrew and English. New codes retain their original value. Code 99 means closed and does not by itself confirm delivery.
 
+## Optional tracking time conversions
+
+Install the optional peer with `bun add temporal-polyfill` to use [`hfd-sdk/time`](https://github.com/orielhaim/hfd-sdk/blob/main/docs/statuses.md#convert-tracking-times). Choose the time zone for local readings and due dates explicitly.
+
+```ts
+import { createTrackingTime } from "hfd-sdk/time";
+
+const time = createTrackingTime({ timeZone: "Asia/Jerusalem" });
+const occurredAt = time.occurrence(shipment.history[0]); // Date | undefined
+const dueDate = time.calendarDate(shipment.dueDate); // YYYY-MM-DD or undefined
+```
+
 ## Create a shipment
 
 ```ts
