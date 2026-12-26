@@ -1,0 +1,60 @@
+{
+  "name": "hfd-sdk",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/orielhaim/hfd-sdk.git"
+  },
+  "homepage": "https://github.com/orielhaim/hfd-sdk#readme",
+  "bugs": "https://github.com/orielhaim/hfd-sdk/issues",
+  "description": "Unofficial TypeScript client for HFD shipping, tracking and E-Post in Israel",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./reference": {
+      "types": "./dist/reference/index.d.ts",
+      "import": "./dist/reference/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "bun@1.5.0",
+  "keywords": [
+    "hfd",
+    "israel",
+    "epost",
+    "shipping",
+    "tracking",
+    "typescript"
+  ],
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "prepack": "bun run build",
+    "typecheck": "bun check",
+    "verify": "bun fmt --check && bun lint --type-aware --max-warnings=0 && bun check && bun test && bun run build",
+    "smoke": "bun run build && bun scripts/smoke.ts",
+    "import:labels": "bun scripts/import-labels.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "read-excel-file": "^9.3.32",
+    "tsrs": "7.1.0"
+  },
+  "dependencies": {
+    "ky": "^2.3.0",
+    "zod": "^4.6.7"
+  }
+}
