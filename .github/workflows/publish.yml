@@ -86,3 +86,34 @@ jobs:
           test -n "$ACTIONS_ID_TOKEN_REQUEST_URL"
           test -n "$ACTIONS_ID_TOKEN_REQUEST_TOKEN"
           npm publish ./hfd-sdk.tgz --ignore-scripts --access public --tag "$CHANNEL" --registry=https://registry.npmjs.org/
+
+  draft-release:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create a GitHub release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CHANNEL: ${{ needs.build.outputs.channel }}
+        run: |
+          # Listing with write access includes drafts. Preserve any maintainer edits.
+          tags=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "A release already exists for $GITHUB_REF_NAME."
+            exit 0
+          fi
+
+          version=${GITHUB_REF_NAME#v}
+          prerelease=false
+          if [[ "$CHANNEL" == next ]]; then prerelease=true; fi
+          notes="[View on npm](https://www.npmjs.com/package/hfd-sdk/v/$version) · [API reference]($GITHUB_SERVER_URL/$GH_REPO/blob/$GITHUB_REF_NAME/docs/operations.md)
+
+          ~~~sh
+          npm install hfd-sdk@$version
+          ~~~"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --prerelease="$prerelease" \
+            --title "hfd-sdk $GITHUB_REF_NAME" --notes "$notes" --generate-notes

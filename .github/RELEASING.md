@@ -29,3 +29,5 @@ npm trust github hfd-sdk --repo orielhaim/hfd-sdk --file publish.yml --env npm -
 Update `version` in `package.json`, merge the change into `main`, then push a new tag on that commit matching `v<version>`. For example, `v0.1.1` publishes to `latest` and `v0.2.0-rc.1` publishes to `next`. Use a new version each time. Moved tags, build metadata and already-published versions are rejected or skipped.
 
 The read-only build inspects and tests one tarball. The separate `npm` environment job verifies its checksum and publishes it directly using OIDC. npm requires Node 22.14.0+ and npm 11.5.1+ for this flow. Public GitHub repositories publishing public packages receive automatic provenance.
+
+After npm accepts the package, the workflow creates a [GitHub release draft](https://github.com/orielhaim/hfd-sdk/releases) for the same tag. It includes a version-specific installation command, links to npm and the API reference, and GitHub-generated notes. A `next` release is marked as a prerelease. Review and publish the draft manually when ready. If only draft creation fails, rerun the failed job. Existing drafts and published releases are left untouched.
